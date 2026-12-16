@@ -36,9 +36,11 @@ Head over to https://arpsw.github.io/packages/ to browse available packages.
 
 A tag alone does not publish a version. The registry lists a tagged version only once the tag has a published GitHub release with release notes:
 
-1. Push the tag, e.g. `v1.6.0`.
+1. Push the tag. It must start with `v`, e.g. `v1.6.0`; a release on a tag without the prefix is held back.
 2. Publish a GitHub release for that tag with release notes, in the GitHub UI or with `gh release create v1.6.0 --notes-file notes.md`. Prereleases count as releases.
 
 Draft releases and releases with empty notes are held back. Every build lists the held-back versions, with the reason, in its job summary. Publishing, unpublishing, editing or deleting a release in a package repository triggers a registry build, so notes added to an empty release publish the version within minutes. A release for a tag that predates this trigger in its package starts no build: it appears with the next build (nightly, or run "Build Satis" by hand). `dev-main` is not affected: it still follows every push to `main`.
+
+Release announcements in Slack and the release notes pages on Confluence are handled by the private `arpsw/github-notifier` repository, which the package repositories notify on every release event.
 
 **NOTE**: The actual registry is published to the [gh-pages](https://github.com/arpsw/packages/tree/gh-pages) branch via GitHub Actions. It is rebuilt on every push to `main` of this repository, when a package repository dispatches a rebuild (on pushes to its `main` and when a release is published, unpublished, edited or deleted), nightly, and on a manual run of the "Build Satis" workflow.
