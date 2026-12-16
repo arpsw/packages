@@ -62,8 +62,12 @@ jobs:
       # only once its GitHub release is published with notes, so every
       # version a host can install has a changelog. Drafts and releases
       # with empty notes are held back; prereleases count as releases.
-      # Tag and version are compared without a leading "v", so tag
-      # 1.3.0 matches version v1.3.0. Any API error fails the build, so
+      # Only releases on tags that start with "v" (e.g. v1.6.0) count: a
+      # release on a tag without the prefix never publishes a version and
+      # is reported as "release tag has no v prefix". Tag and version are
+      # compared without the leading "v", so the release of tag v1.3.0
+      # publishes both version v1.3.0 and version 1.3.0 when Satis lists
+      # both tags. Any API error fails the build, so
       # an outage never publishes a registry with versions missing.
       # Only tagged versions (<pkg>.json) are gated; branches such as
       # dev-main live in <pkg>~dev.json and follow every push.
@@ -92,9 +96,11 @@ jobs:
             def status($releases):
               (.version | norm) as $version
               | [$releases[] | select((.tag | norm) == $version)] as $matches
-              | if any($matches[]; (.draft | not) and .notes) then "published"
-                elif any($matches[]; .draft | not) then "release without notes"
-                elif ($matches | length) > 0 then "draft release"
+              | [$matches[] | select(.tag | startswith("v"))] as $prefixed
+              | if any($prefixed[]; (.draft | not) and .notes) then "published"
+                elif any($prefixed[]; .draft | not) then "release without notes"
+                elif ($prefixed | length) > 0 then "draft release"
+                elif ($matches | length) > 0 then "release tag has no v prefix"
                 else "no release"
                 end;
           '
