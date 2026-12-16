@@ -5,10 +5,13 @@ name: Notify Slack
 # involved, and a failure here never affects the registry.
 #
 # - Only tagged versions count; dev-main and other branches never notify.
+#   A tagged version reaches the registry, and so this list, only once its
+#   GitHub release is published with notes (see build.yml).
 # - Builds started by the nightly schedule never notify and leave the list
-#   of announced versions unchanged, so a tag such a build picked up is
-#   announced with the next tag-triggered build. They re-save the same list
-#   so GitHub does not delete the cache after 7 days without tags.
+#   of announced versions unchanged, so a version such a build picked up is
+#   announced with the next build that is not scheduled. They re-save the
+#   same list so GitHub does not delete the cache after 7 days without
+#   new versions.
 # - The first run records the current versions without posting anything.
 # - Each version lists the commit titles since the previous tag, read with
 #   GH_PACKAGES_TOKEN (the module repos are private).
